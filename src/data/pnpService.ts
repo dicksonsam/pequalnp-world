@@ -10,7 +10,7 @@ import type {
 } from '../types/pnp';
 
 const REMOTE_BASE = 'https://data.pequalnp.com/';
-const SNAPSHOT_BASE = '/snapshot/';
+const SNAPSHOT_BASE = `${import.meta.env.BASE_URL}snapshot/`;
 
 const seatDetailCache = new Map<string, SeatDetail>();
 

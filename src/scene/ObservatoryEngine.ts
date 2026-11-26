@@ -215,10 +215,11 @@ export class ObservatoryEngine {
 
   private loadBlenderAssets() {
     const loader = new GLTFLoader();
+    const modelsBase = `${import.meta.env.BASE_URL}models/`;
 
     // Load Blender-sculpted hero agent figurine
     loader.load(
-      '/models/agent_figurine.glb',
+      `${modelsBase}agent_figurine.glb`,
       (gltf) => {
         if (this.disposed) return;
         this.agentTemplate = gltf.scene;
@@ -241,7 +242,7 @@ export class ObservatoryEngine {
 
     // Load Blender-sculpted Lean Courthouse architectural astrolabe accent
     loader.load(
-      '/models/lean_monument.glb',
+      `${modelsBase}lean_monument.glb`,
       (gltf) => {
         if (this.disposed) return;
         const model = gltf.scene;
@@ -261,7 +262,7 @@ export class ObservatoryEngine {
 
     // Load Blender-sculpted GCT algebraic surface monument
     loader.load(
-      '/models/gct_sculpture.glb',
+      `${modelsBase}gct_sculpture.glb`,
       (gltf) => {
         if (this.disposed) return;
         const model = gltf.scene;
