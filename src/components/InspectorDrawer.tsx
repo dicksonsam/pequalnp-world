@@ -85,7 +85,12 @@ export function InspectorDrawer({
     const answer = buildAgentAnswer(selectedSeatId, questionId, depth, world, seatDetail);
 
     return (
-      <aside className="inspector-drawer" aria-label="Agent interrogation">
+      <aside
+        className="inspector-drawer"
+        aria-label="Agent interrogation"
+        onWheel={(e) => e.stopPropagation()}
+        onTouchMove={(e) => e.stopPropagation()}
+      >
         <div className="drawer-head">
           <div className="drawer-kicker-row">
             <span className="wing-tag" style={{ borderColor: profile.color, color: profile.color }}>
@@ -245,7 +250,12 @@ export function InspectorDrawer({
   const stoppedFronts = world.map.attack.filter((a) => a.status === 'stopped').slice(0, 6);
 
   return (
-    <aside className="inspector-drawer" aria-label="Wing inspector">
+    <aside
+      className="inspector-drawer"
+      aria-label="Wing inspector"
+      onWheel={(e) => e.stopPropagation()}
+      onTouchMove={(e) => e.stopPropagation()}
+    >
       <div className="drawer-head">
         <div className="drawer-kicker-row">
           <span className="wing-tag" style={{ borderColor: wing.color, color: wing.color }}>

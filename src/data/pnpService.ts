@@ -3,7 +3,9 @@ import type {
   HeadData,
   LiveData,
   MapOverview,
+  OverviewSummary,
   PlanData,
+  PlanV2Data,
   SeatDetail,
   SeatsIndexEntry,
   WorldSnapshot,
@@ -27,10 +29,12 @@ async function fetchJson<T>(url: string, timeoutMs = 8000): Promise<T> {
 }
 
 export async function loadCachedSnapshot(): Promise<WorldSnapshot> {
-  const [head, live, plan, seatsIndex, map, graveyard] = await Promise.all([
+  const [head, live, plan, planV2, overview, seatsIndex, map, graveyard] = await Promise.all([
     fetchJson<HeadData>(`${SNAPSHOT_BASE}head.json`, 6000),
     fetchJson<LiveData>(`${SNAPSHOT_BASE}live.json`, 6000),
     fetchJson<PlanData>(`${SNAPSHOT_BASE}plan.json`, 6000),
+    fetchJson<PlanV2Data>(`${SNAPSHOT_BASE}plan_v2.json`, 6000).catch(() => null),
+    fetchJson<OverviewSummary>(`${SNAPSHOT_BASE}overview.json`, 6000).catch(() => null),
     fetchJson<SeatsIndexEntry[]>(`${SNAPSHOT_BASE}seats.json`, 6000),
     fetchJson<MapOverview>(`${SNAPSHOT_BASE}map.json`, 6000),
     fetchJson<GraveyardData>(`${SNAPSHOT_BASE}graveyard.json`, 6000),
@@ -40,6 +44,8 @@ export async function loadCachedSnapshot(): Promise<WorldSnapshot> {
     head,
     live,
     plan,
+    planV2,
+    overview,
     seatsIndex,
     map,
     graveyard,
@@ -54,14 +60,37 @@ export async function fetchLiveWorld(previous?: WorldSnapshot | null): Promise<W
 
   const sameVersion = previous && previous.source === 'live' && previous.head.version === head.version;
 
-  const [plan, seatsIndex, map, graveyard] = sameVersion
-    ? [previous.plan, previous.seatsIndex, previous.map, previous.graveyard]
+  const [plan, planV2, overview, seatsIndex, map, graveyard] = sameVersion
+    ? [
+        previous.plan,
+        previous.planV2 ?? null,
+        previous.overview ?? null,
+        previous.seatsIndex,
+        previous.map,
+        previous.graveyard,
+      ]
     : await Promise.all([
         head.files.plan
           ? fetchJson<PlanData>(`${REMOTE_BASE}${head.files.plan}`, 9000).catch(
               () => previous?.plan ?? fetchJson<PlanData>(`${SNAPSHOT_BASE}plan.json`)
             )
           : previous?.plan ?? fetchJson<PlanData>(`${SNAPSHOT_BASE}plan.json`),
+        head.files.plan_v2
+          ? fetchJson<PlanV2Data>(`${REMOTE_BASE}${head.files.plan_v2}`, 9000).catch(
+              () =>
+                previous?.planV2 ??
+                fetchJson<PlanV2Data>(`${SNAPSHOT_BASE}plan_v2.json`).catch(() => null)
+            )
+          : previous?.planV2 ??
+            fetchJson<PlanV2Data>(`${SNAPSHOT_BASE}plan_v2.json`).catch(() => null),
+        head.files.overview
+          ? fetchJson<OverviewSummary>(`${REMOTE_BASE}${head.files.overview}`, 9000).catch(
+              () =>
+                previous?.overview ??
+                fetchJson<OverviewSummary>(`${SNAPSHOT_BASE}overview.json`).catch(() => null)
+            )
+          : previous?.overview ??
+            fetchJson<OverviewSummary>(`${SNAPSHOT_BASE}overview.json`).catch(() => null),
         head.files.seats
           ? fetchJson<SeatsIndexEntry[]>(`${REMOTE_BASE}${head.files.seats}`, 9000).catch(
               () => previous?.seatsIndex ?? fetchJson<SeatsIndexEntry[]>(`${SNAPSHOT_BASE}seats.json`)
@@ -83,6 +112,8 @@ export async function fetchLiveWorld(previous?: WorldSnapshot | null): Promise<W
     head,
     live,
     plan,
+    planV2,
+    overview,
     seatsIndex,
     map,
     graveyard,

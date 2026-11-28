@@ -240,10 +240,56 @@ export interface GraveyardData {
   entries: Array<[string, string, string | null, number, string]>;
 }
 
+export interface OverviewSummary {
+  text: string;
+  written_at: string;
+  by: string;
+}
+
+export interface PlanV2Line {
+  id: string;
+  side: string;
+  name: string;
+  status: string;
+  chain: string;
+  last_learned: string;
+  next: string;
+  status_read_at?: string;
+}
+
+export interface PlanV2BetSide {
+  side: string;
+  seat: string;
+  statement: string;
+  why: string;
+  last_link: string;
+  updated_at?: string;
+}
+
+export interface PlanV2Data {
+  version: number;
+  updated_at: string;
+  bet: {
+    statement: string;
+    why: string;
+  };
+  lines: PlanV2Line[];
+  ruled_out?: Array<{
+    what: string;
+    how: string;
+    when: string;
+    rows: string[];
+  }>;
+  would_change_the_bet?: string[];
+  bets?: PlanV2BetSide[];
+}
+
 export interface WorldSnapshot {
   head: HeadData;
   live: LiveData;
   plan: PlanData;
+  planV2?: PlanV2Data | null;
+  overview?: OverviewSummary | null;
   seatsIndex: SeatsIndexEntry[];
   map: MapOverview;
   graveyard: GraveyardData;

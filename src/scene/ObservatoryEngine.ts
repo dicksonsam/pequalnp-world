@@ -318,6 +318,16 @@ export class ObservatoryEngine {
     this.replayIndex = 0;
   }
 
+  /**
+   * On mobile touch screens, locking orbit controls lets vertical finger swipes
+   * scroll the page naturally (`touch-action: pan-y`) while taps still pick wings/agents.
+   */
+  public setInteractionLocked(locked: boolean) {
+    this.controls.enabled = !locked;
+    this.renderer.domElement.style.touchAction = locked ? 'pan-y' : 'none';
+    this.renderer.domElement.style.cursor = locked ? 'default' : 'grab';
+  }
+
   private createAgentMesh(seatId: string, colorHex: string): {
     root: THREE.Group;
     bodyGroup: THREE.Group;
@@ -736,11 +746,16 @@ export class ObservatoryEngine {
   };
 
   private handlePointerMove = (e: PointerEvent) => {
+    if (e.pointerType === 'touch') return;
     const hit = this.pick(e.clientX, e.clientY);
     const key = hit ? `${hit.kind}:${hit.id}` : null;
     if (key !== this.hoveredKey) {
       this.hoveredKey = key;
-      this.renderer.domElement.style.cursor = hit ? 'pointer' : 'grab';
+      this.renderer.domElement.style.cursor = hit
+        ? 'pointer'
+        : this.controls.enabled
+          ? 'grab'
+          : 'default';
       this.callbacks.onHoverChange?.(hit);
     }
   };

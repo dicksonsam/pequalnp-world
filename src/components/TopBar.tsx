@@ -2,6 +2,7 @@ import {
   Activity,
   Compass,
   FastForward,
+  Mountain,
   Radio,
   RefreshCw,
   Video,
@@ -20,6 +21,8 @@ interface TopBarProps {
   onManualRefresh: () => void;
   refreshing: boolean;
   onResetMap: () => void;
+  distanceOpen: boolean;
+  onOpenDistance: () => void;
 }
 
 const DEPTH_OPTIONS: Array<{ id: DepthLevel; label: string; hint: string }> = [
@@ -39,6 +42,8 @@ export function TopBar({
   onManualRefresh,
   refreshing,
   onResetMap,
+  distanceOpen,
+  onOpenDistance,
 }: TopBarProps) {
   const { head, map } = world;
   const pNeqCount = map.programs
@@ -103,8 +108,18 @@ export function TopBar({
         </div>
       </div>
 
-      {/* Controls: Comprehension Depth + Replay + Director Auto-Cam */}
+      {/* Controls: How Far + Comprehension Depth + Replay + Director Auto-Cam */}
       <div className="controls-cluster">
+        <button
+          type="button"
+          className={`mode-btn how-far-btn ${distanceOpen ? 'active amber' : ''}`}
+          onClick={onOpenDistance}
+          title="Honest summary of how far we are from solving P vs NP"
+        >
+          <Mountain size={14} />
+          <span>How far?</span>
+        </button>
+
         <div className="depth-seg" role="group" aria-label="Explanation depth">
           <Compass size={13} className="seg-icon" />
           {DEPTH_OPTIONS.map((opt) => (
@@ -122,7 +137,7 @@ export function TopBar({
 
         <button
           type="button"
-          className={`mode-btn ${replayMode ? 'active amber' : ''}`}
+          className={`mode-btn hide-mobile ${replayMode ? 'active amber' : ''}`}
           onClick={onToggleReplay}
           title="Switch between live cadence and 10x spectator replay of the last hour"
         >
@@ -132,7 +147,7 @@ export function TopBar({
 
         <button
           type="button"
-          className={`mode-btn ${directorMode ? 'active cyan' : ''}`}
+          className={`mode-btn hide-mobile ${directorMode ? 'active cyan' : ''}`}
           onClick={onToggleDirector}
           title="Auto-director smoothly cuts between active wings like a broadcast"
         >

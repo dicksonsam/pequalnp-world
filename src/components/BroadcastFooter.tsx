@@ -60,7 +60,11 @@ export function BroadcastFooter({
       {/* Left: Newsroom Ticker + Collapsible Live Comms Drawer */}
       <div className="ticker-stack">
         {feedOpen && (
-          <div className="comms-drawer">
+          <div
+            className="comms-drawer"
+            onWheel={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
+          >
             <div className="comms-head">
               <span>
                 <MessageSquare size={13} /> Live Fleet Radio ({world.live.messages.length} msgs in last hour)
